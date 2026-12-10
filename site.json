@@ -1,5 +1,4 @@
 {
   "belt": "white",
-  "stripes": 1,
-  "stripeDate": "2026-11-12"
+  "stripeDates": ["2026-11-12"]
 }

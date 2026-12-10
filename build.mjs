@@ -66,7 +66,8 @@ ${d.techs.map(t => `<article class="tech">
 const site = JSON.parse(readFileSync('site.json', 'utf8'));
 const BELTS = { white: ['#f2f2f2', '#000'], blue: ['#1c4fc4', '#000'], purple: ['#6b2fb3', '#000'], brown: ['#6b3e1e', '#000'], black: ['#111', '#c8102e'] };
 const [beltCol, barCol] = BELTS[site.belt] || BELTS.white;
-const stripes = Math.max(0, Math.min(4, site.stripes | 0));
+const stripeDates = site.stripeDates || [];
+const stripes = Math.min(4, stripeDates.length);
 const beltSvg = `<svg class="belt" viewBox="0 0 520 72" role="img" aria-label="${esc(site.belt)} belt, ${stripes} stripe${stripes === 1 ? '' : 's'}">
 <rect x="1" y="1" width="518" height="70" fill="${beltCol}" stroke="#000" stroke-width="2"/>
 <path d="M1 12H519M1 60H519" stroke="#ffffff33" stroke-width="1"/>
@@ -74,6 +75,10 @@ const beltSvg = `<svg class="belt" viewBox="0 0 520 72" role="img" aria-label="$
 ${Array.from({ length: stripes }, (_, i) => `<rect x="${466 - i * 18}" y="1" width="9" height="70" fill="#fff"/>`).join('')}
 </svg>`;
 
+const shortDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const timeline = `<ol class="prog" aria-label="Stripe progression">${[0, 1, 2, 3].map(i => stripeDates[i]
+  ? `<li class="got"><i></i><time datetime="${esc(stripeDates[i])}">${shortDate(stripeDates[i])}</time></li>`
+  : `<li><i></i><span></span></li>`).join('')}</ol>`;
 const ymd = d => d.toISOString().slice(0, 10);
 const now = new Date(); const todayUTC = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 const start = new Date(todayUTC); const WEEKS = 12;
@@ -110,7 +115,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <header><div class="wrap"><h1>Mat journal</h1>
-<div class="top">${beltSvg}${site.stripeDate ? `<time datetime="${esc(site.stripeDate)}">${new Date(site.stripeDate + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time>` : ''}</div>
+<div class="top">${beltSvg}${timeline}</div>
 ${grid}
 </div></header>
 <main><div class="wrap">

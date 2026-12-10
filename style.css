@@ -36,8 +36,15 @@ footer .wrap{padding-block:16px}
 .vgrid b{display:block;font-size:15px;line-height:1.3;margin-top:8px}
 .vgrid .t{font-size:13px}
 @media(max-width:600px){.tech{grid-template-columns:1fr;gap:12px}.vgrid{grid-template-columns:1fr}}
-.top{margin-top:22px;display:flex;align-items:center;gap:16px}
-.top time{font-size:15px;font-weight:600;white-space:nowrap}
+.top{margin-top:22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.prog{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 300px;min-width:240px}
+.prog li{position:relative;padding-top:22px}
+.prog li::before{content:"";position:absolute;top:7px;left:0;right:0;border-top:2px dotted #b5b5b5}
+.prog li.got::before{border-top:2px solid #000}
+.prog li:last-child::before{right:auto;width:7px}
+.prog i{position:absolute;top:0;left:0;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #b5b5b5}
+.prog li.got i{background:#000;border-color:#000}
+.prog time,.prog span{display:block;font-size:13px;font-weight:600;white-space:nowrap;min-height:1.4em}
 .belt{display:block;flex:0 1 420px;width:100%;height:auto}
 .beltname{font-weight:600;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:26px}
