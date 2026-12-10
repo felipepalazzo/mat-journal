@@ -1,0 +1,88 @@
+// Builds dist/index.html from content/days/*.md. No dependencies.
+// Day file format:
+//   ---\ndate: YYYY-MM-DD\n---
+//   ## Technique name
+//   Description paragraph(s), in your own words.
+//   video: https://www.youtube.com/watch?v=ID "Video title"
+//   variation: Variation name | https://www.youtube.com/watch?v=ID "Video title"
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const vidOf = line => {
+  const m = line.match(/(https?:\/\/\S+)(?:\s+"([^"]*)")?/);
+  if (!m) return null;
+  const url = new URL(m[1]);
+  const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : url.searchParams.get('v');
+  return { url: m[1], id, title: m[2] || '' };
+};
+
+function parse(text, file) {
+  const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!fm) throw new Error(`${file}: missing front matter`);
+  const date = (fm[1].match(/^date:\s*(\d{4}-\d{2}-\d{2})/m) || [])[1];
+  if (!date) throw new Error(`${file}: missing date`);
+  const techs = [];
+  for (const block of text.slice(fm[0].length).split(/^## /m).slice(1)) {
+    const [name, ...lines] = block.split('\n');
+    const t = { name: name.trim(), desc: [], video: null, vars: [] };
+    let para = [];
+    const flush = () => { if (para.length) t.desc.push(para.join(' ')); para = []; };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (line.startsWith('video:')) { flush(); t.video = vidOf(line); }
+      else if (line.startsWith('variation:')) {
+        flush();
+        const [vname, rest = ''] = line.slice(10).split('|');
+        t.vars.push({ name: vname.trim(), ...vidOf(rest) });
+      } else if (!line) flush();
+      else para.push(line);
+    }
+    flush();
+    techs.push(t);
+  }
+  return { date, techs };
+}
+
+const thumb = v => v && v.id ? `<a class="thumb" href="${esc(v.url)}" target="_blank" rel="noopener" aria-label="Watch: ${esc(v.title)}"><span class="t">${esc(v.title)}</span><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="p"></span></a>` : '';
+
+const fmtDate = d => {
+  const [y, m, day] = d.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+
+const days = readdirSync('content/days').filter(f => f.endsWith('.md'))
+  .map(f => parse(readFileSync(`content/days/${f}`, 'utf8'), f))
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+const body = days.map(d => `<section class="day" id="d-${d.date}"><h2>${fmtDate(d.date)}</h2>
+${d.techs.map(t => `<article class="tech">
+  ${thumb(t.video)}
+  <div><h3>${esc(t.name)}</h3>${t.desc.map(p => `<p>${esc(p)}</p>`).join('')}${t.video ? `<a class="src" href="${esc(t.video.url)}" target="_blank" rel="noopener">${esc(t.video.title || t.video.url)}</a>` : ''}</div>
+  ${t.vars.length ? `<div class="vars"><h4>Variations</h4><div class="vgrid">${t.vars.map(v => `<div>${thumb(v)}<b>${esc(v.name)}</b></div>`).join('')}</div></div>` : ''}
+</article>`).join('\n')}
+</section>`).join('\n');
+
+const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mat journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><h1>Mat journal</h1></div></header>
+<main><div class="wrap">
+${body}
+</div></main>
+<footer><div class="wrap">Descriptions are my own notes from class.</div></footer>
+</body>
+</html>
+`;
+
+mkdirSync('dist', { recursive: true });
+writeFileSync('dist/index.html', html);
+copyFileSync('style.css', 'dist/style.css');
+console.log(`Built ${days.length} day(s) into dist/`);
