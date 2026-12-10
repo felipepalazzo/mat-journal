@@ -110,7 +110,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <header><div class="wrap"><h1>Mat journal</h1>
-<div class="top">${beltSvg}<div class="beltname">${esc(site.belt[0].toUpperCase() + site.belt.slice(1))} belt, ${stripes} stripe${stripes === 1 ? '' : 's'}</div></div>
+<div class="top">${beltSvg}</div>
 ${grid}
 </div></header>
 <main><div class="wrap">
