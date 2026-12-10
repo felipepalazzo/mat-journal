@@ -110,7 +110,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <header><div class="wrap"><h1>Mat journal</h1>
-<div class="top">${beltSvg}</div>
+<div class="top">${beltSvg}${site.stripeDate ? `<time datetime="${esc(site.stripeDate)}">${new Date(site.stripeDate + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time>` : ''}</div>
 ${grid}
 </div></header>
 <main><div class="wrap">
