@@ -92,6 +92,31 @@ for (let i = 0; i < WEEKS * 7; i++) {
   const on = trained.has(k); if (on) count++;
   cells += on ? `<a class="on" href="#d-${k}" title="${fmtDate(k)}"></a>` : `<i title="${fmtDate(k)}"></i>`;
 }
+// Weekly line chart for the same weeks as the grid
+const weekly = Array.from({ length: WEEKS }, (_, w) => {
+  let n = 0;
+  for (let d = 0; d < 7; d++) { const x = new Date(start); x.setUTCDate(x.getUTCDate() + w * 7 + d); if (trained.has(ymd(x))) n++; }
+  return n;
+});
+const W = 380, H = 220, L = 30, R = 12, T = 14, B = 30;
+const yMax = Math.max(3, ...weekly);
+const px = i => L + (i * (W - L - R)) / (WEEKS - 1);
+const py = v => T + (H - T - B) * (1 - v / yMax);
+const pts = weekly.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
+const yTicks = Array.from({ length: yMax + 1 }, (_, v) => v);
+const xLab = weekly.map((_, i) => i).filter(i => i % 4 === 0 || i === WEEKS - 1).map(i => {
+  const d = new Date(start); d.setUTCDate(d.getUTCDate() + i * 7);
+  return `<text x="${px(i)}" y="${H - 8}" text-anchor="${i === WEEKS - 1 ? 'end' : i === 0 ? 'start' : 'middle'}">${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</text>`;
+}).join('');
+const first = weekly.slice(0, WEEKS / 2).reduce((a, b) => a + b, 0), second = weekly.slice(WEEKS / 2).reduce((a, b) => a + b, 0);
+const chart = `<figure class="line"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Classes per week over the last ${WEEKS} weeks">
+${yTicks.map(v => `<line x1="${L}" x2="${W - R}" y1="${py(v)}" y2="${py(v)}" class="g"/><text x="${L - 8}" y="${py(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+<line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ax"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ax"/>
+<polyline points="${pts}" class="ln"/>
+${weekly.map((v, i) => `<circle cx="${px(i)}" cy="${py(v)}" r="3.5"/>`).join('')}
+${xLab}
+</svg><figcaption>Classes per week. ${second > first ? 'Trending up' : second < first ? 'Trending down' : 'Holding steady'}: ${second} in the last 6 weeks, ${first} in the 6 before.</figcaption></figure>`;
+
 const monthKey = ymd(todayUTC).slice(0, 7);
 const weekStart = new Date(todayUTC); weekStart.setUTCDate(weekStart.getUTCDate() - (todayUTC.getUTCDay() + 6) % 7);
 const stats = [
@@ -101,7 +126,7 @@ const stats = [
 ];
 const grid = `<div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 <div class="cal"><div class="days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="cells">${cells}</div></div>
-<p class="count">Last ${WEEKS} weeks</p>`;
+<p class="count">Last ${WEEKS} weeks</p></div>${chart}</div>`;
 
 const html = `<!DOCTYPE html>
 <html lang="en">

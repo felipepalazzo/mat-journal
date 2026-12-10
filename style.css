@@ -62,3 +62,13 @@ footer .wrap{padding-block:16px}
 .cells i.fut{border-color:transparent}
 .count{font-size:13px;color:var(--mute);margin:8px 0 0}
 @media(max-width:600px){.stats div{padding:12px 10px 10px}.stats span{font-size:13px}}
+.trend{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;margin-top:22px}
+.trend .cal{margin-top:0;width:340px;max-width:100%}
+.line{flex:1 1 300px;max-width:420px;margin:0}
+.line svg{display:block;width:100%;height:auto;overflow:visible}
+.line text{font:600 12px Archivo,sans-serif;fill:#444}
+.line .g{stroke:#e2e2e2;stroke-width:1}
+.line .ax{stroke:#000;stroke-width:2}
+.line .ln{fill:none;stroke:#000;stroke-width:2.5;stroke-linejoin:round}
+.line circle{fill:#000}
+.line figcaption{font-size:13px;color:var(--mute);margin-top:6px}
