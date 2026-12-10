@@ -62,6 +62,33 @@ ${d.techs.map(t => `<article class="tech">
 </article>`).join('\n')}
 </section>`).join('\n');
 
+// Belt and training-day grid
+const site = JSON.parse(readFileSync('site.json', 'utf8'));
+const BELTS = { white: ['#f2f2f2', '#000'], blue: ['#1c4fc4', '#000'], purple: ['#6b2fb3', '#000'], brown: ['#6b3e1e', '#000'], black: ['#111', '#c8102e'] };
+const [beltCol, barCol] = BELTS[site.belt] || BELTS.white;
+const stripes = Math.max(0, Math.min(4, site.stripes | 0));
+const beltSvg = `<svg class="belt" viewBox="0 0 520 72" role="img" aria-label="${esc(site.belt)} belt, ${stripes} stripe${stripes === 1 ? '' : 's'}">
+<rect x="1" y="1" width="518" height="70" fill="${beltCol}" stroke="#000" stroke-width="2"/>
+<path d="M1 12H519M1 60H519" stroke="#ffffff33" stroke-width="1"/>
+<rect x="380" y="1" width="110" height="70" fill="${barCol}"/>
+${Array.from({ length: stripes }, (_, i) => `<rect x="${466 - i * 18}" y="1" width="9" height="70" fill="#fff"/>`).join('')}
+</svg>`;
+
+const ymd = d => d.toISOString().slice(0, 10);
+const now = new Date(); const todayUTC = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+const start = new Date(todayUTC); start.setUTCDate(start.getUTCDate() - ((todayUTC.getUTCDay() + 6) % 7) - 25 * 7);
+const trained = new Set(days.map(d => d.date));
+let cells = '', count = 0;
+for (let i = 0; i < 26 * 7; i++) {
+  const d = new Date(start); d.setUTCDate(d.getUTCDate() + i);
+  const k = ymd(d);
+  if (d > todayUTC) { cells += '<i class="fut"></i>'; continue; }
+  const on = trained.has(k); if (on) count++;
+  cells += on ? `<a class="on" href="#d-${k}" title="${fmtDate(k)}"></a>` : `<i title="${fmtDate(k)}"></i>`;
+}
+const grid = `<div class="cal"><div class="days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="cells">${cells}</div></div>
+<p class="count">${count} training day${count === 1 ? '' : 's'} in the last 26 weeks</p>`;
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,7 +100,10 @@ const html = `<!DOCTYPE html>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="wrap"><h1>Mat journal</h1></div></header>
+<header><div class="wrap"><h1>Mat journal</h1>
+<div class="top">${beltSvg}<div class="beltname">${esc(site.belt[0].toUpperCase() + site.belt.slice(1))} belt, ${stripes} stripe${stripes === 1 ? '' : 's'}</div></div>
+${grid}
+</div></header>
 <main><div class="wrap">
 ${body}
 </div></main>
