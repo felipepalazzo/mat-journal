@@ -76,18 +76,27 @@ ${Array.from({ length: stripes }, (_, i) => `<rect x="${466 - i * 18}" y="1" wid
 
 const ymd = d => d.toISOString().slice(0, 10);
 const now = new Date(); const todayUTC = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-const start = new Date(todayUTC); start.setUTCDate(start.getUTCDate() - ((todayUTC.getUTCDay() + 6) % 7) - 25 * 7);
+const start = new Date(todayUTC); const WEEKS = 12;
+start.setUTCDate(start.getUTCDate() - ((todayUTC.getUTCDay() + 6) % 7) - (WEEKS - 1) * 7);
 const trained = new Set(days.map(d => d.date));
 let cells = '', count = 0;
-for (let i = 0; i < 26 * 7; i++) {
+for (let i = 0; i < WEEKS * 7; i++) {
   const d = new Date(start); d.setUTCDate(d.getUTCDate() + i);
   const k = ymd(d);
   if (d > todayUTC) { cells += '<i class="fut"></i>'; continue; }
   const on = trained.has(k); if (on) count++;
   cells += on ? `<a class="on" href="#d-${k}" title="${fmtDate(k)}"></a>` : `<i title="${fmtDate(k)}"></i>`;
 }
-const grid = `<div class="cal"><div class="days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="cells">${cells}</div></div>
-<p class="count">${count} training day${count === 1 ? '' : 's'} in the last 26 weeks</p>`;
+const monthKey = ymd(todayUTC).slice(0, 7);
+const weekStart = new Date(todayUTC); weekStart.setUTCDate(weekStart.getUTCDate() - (todayUTC.getUTCDay() + 6) % 7);
+const stats = [
+  [days.length, days.length === 1 ? 'Training day' : 'Training days'],
+  [days.filter(d => d.date.startsWith(monthKey)).length, 'This month'],
+  [days.reduce((a, d) => a + d.techs.length, 0), 'Techniques'],
+];
+const grid = `<div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+<div class="cal"><div class="days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="cells">${cells}</div></div>
+<p class="count">Last ${WEEKS} weeks</p>`;
 
 const html = `<!DOCTYPE html>
 <html lang="en">
