@@ -124,7 +124,7 @@ const stats = [
   [days.reduce((a, d) => a + d.techs.length, 0), 'Techniques'],
 ];
 const grid = `<div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-<div class="cal"><div class="days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="cells">${cells}</div></div>
+<div class="trend"><div><div class="cal"><div class="days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="cells">${cells}</div></div>
 </div>${chart}</div>`;
 
 const html = `<!DOCTYPE html>
